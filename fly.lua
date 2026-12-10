@@ -8,6 +8,7 @@ local LocalPlayer = Players.LocalPlayer
 -- Pengaturan Awal
 local flying = false
 local minimized = false
+local minimized = false
 local speed = 50
 local bodyGyro, bodyVelocity
 
@@ -15,6 +16,8 @@ local bodyGyro, bodyVelocity
 local ScreenGui = Instance.new("ScreenGui")
 local MainFrame = Instance.new("Frame")
 local Title = Instance.new("TextLabel")
+local MinBtn = Instance.new("TextButton")
+local CloseBtn = Instance.new("TextButton")
 local MinBtn = Instance.new("TextButton")
 local CloseBtn = Instance.new("TextButton")
 local ToggleBtn = Instance.new("TextButton")
@@ -259,3 +262,6 @@ LocalPlayer.CharacterAdded:Connect(function()
         stopFly()
     end
 end)
+
+MinBtn.MouseButton1Click:Connect(function() minimized = not minimized ToggleBtn.Visible = not minimized MinusBtn.Visible = not minimized SpeedLabel.Visible = not minimized PlusBtn.Visible = not minimized Watermark.Visible = not minimized MainFrame.Size = minimized and UDim2.new(0,170,0,25) or UDim2.new(0,170,0,132) MinBtn.Text = minimized and "+" or "-" end)
+CloseBtn.MouseButton1Click:Connect(function() if flying then stopFly() end ScreenGui:Destroy() end)
