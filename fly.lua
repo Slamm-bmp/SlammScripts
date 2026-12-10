@@ -7,6 +7,7 @@ local LocalPlayer = Players.LocalPlayer
 
 -- Pengaturan Awal
 local flying = false
+local minimized = false
 local speed = 50
 local bodyGyro, bodyVelocity
 
@@ -14,6 +15,8 @@ local bodyGyro, bodyVelocity
 local ScreenGui = Instance.new("ScreenGui")
 local MainFrame = Instance.new("Frame")
 local Title = Instance.new("TextLabel")
+local MinBtn = Instance.new("TextButton")
+local CloseBtn = Instance.new("TextButton")
 local ToggleBtn = Instance.new("TextButton")
 local SpeedLabel = Instance.new("TextLabel")
 local PlusBtn = Instance.new("TextButton")
@@ -45,9 +48,34 @@ Title.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
 Title.BorderSizePixel = 0
 Title.Size = UDim2.new(1, 0, 0, 25)
 Title.Font = Enum.Font.GothamBold
-Title.Text = "Fly GUI"
+Title.Text = "  Fly GUI"
+Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.TextColor3 = Color3.fromRGB(255, 255, 255)
 Title.TextSize = 14
+
+-- Tombol Minimize (-)
+MinBtn.Name = "MinBtn"
+MinBtn.Parent = MainFrame
+MinBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+MinBtn.BorderSizePixel = 0
+MinBtn.Position = UDim2.new(1, -50, 0, 0)
+MinBtn.Size = UDim2.new(0, 25, 0, 25)
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.Text = "-"
+MinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinBtn.TextSize = 16
+
+-- Tombol Close (X)
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Parent = MainFrame
+CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+CloseBtn.BorderSizePixel = 0
+CloseBtn.Position = UDim2.new(1, -25, 0, 0)
+CloseBtn.Size = UDim2.new(0, 25, 0, 25)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextSize = 14
 
 -- Tombol ON / OFF
 ToggleBtn.Parent = MainFrame
@@ -175,7 +203,7 @@ local function stopFly()
     if bodyVelocity then bodyVelocity:Destroy() bodyVelocity = nil end
 end
 
--- Event Klik Tombol
+-- Event Klik Tombol Utama
 ToggleBtn.MouseButton1Click:Connect(function()
     if flying then
         stopFly()
@@ -194,6 +222,35 @@ MinusBtn.MouseButton1Click:Connect(function()
         speed = speed - 10
         SpeedLabel.Text = tostring(speed)
     end
+end)
+
+-- Event Minimize (-) dan Close (X)
+MinBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        ToggleBtn.Visible = false
+        MinusBtn.Visible = false
+        SpeedLabel.Visible = false
+        PlusBtn.Visible = false
+        Watermark.Visible = false
+        MainFrame.Size = UDim2.new(0, 170, 0, 25)
+        MinBtn.Text = "+"
+    else
+        ToggleBtn.Visible = true
+        MinusBtn.Visible = true
+        SpeedLabel.Visible = true
+        PlusBtn.Visible = true
+        Watermark.Visible = true
+        MainFrame.Size = UDim2.new(0, 170, 0, 132)
+        MinBtn.Text = "-"
+    end
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    if flying then
+        stopFly()
+    end
+    ScreenGui:Destroy()
 end)
 
 -- Reset otomatis jika karakter mati / respawn
