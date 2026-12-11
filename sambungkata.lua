@@ -265,8 +265,8 @@ end
 
 local function detectPromptAnywhere()
     local vp = workspace.CurrentCamera.ViewportSize
-    local char = LocalPlayer.Character
-    local myRoot = char and (char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart"))
+    local camPos = workspace.CurrentCamera.CFrame.Position
+    local ignoreList = {play=true, exit=true, shop=true, menu=true, toko=true, vip=true, you=true, anda=true, ni=true, me=true, on=true, off=true}
 
     for _, obj in ipairs(LocalPlayer.PlayerGui:GetDescendants()) do
         if obj:IsA("TextLabel") and not obj:IsDescendantOf(ScreenGui) and isGuiReallyVisible(obj) then
@@ -277,7 +277,7 @@ local function detectPromptAnywhere()
             end
             if raw:match("^[A-Za-z]{1,4}$") and obj.AbsolutePosition.Y < (vp.Y * 0.48) then
                 local low = raw:lower()
-                if low ~= "play" and low ~= "exit" and low ~= "shop" and low ~= "menu" and low ~= "toko" and low ~= "vip" then
+                if not ignoreList[low] then
                     return low, tostring(obj) .. low
                 end
             end
@@ -286,24 +286,27 @@ local function detectPromptAnywhere()
 
     local bestWord = nil
     local bestId = nil
-    local closestDist = 35
+    local bestDist = 9999
+
     for _, obj in ipairs(workspace:GetDescendants()) do
-        if obj:IsA("TextLabel") then
+        if obj:IsA("TextLabel") or obj:IsA("TextBox") then
             local raw = obj.Text:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$")
             if raw:match("^[A-Za-z]{1,4}$") then
                 local low = raw:lower()
-                if low ~= "vip" and low ~= "you" and low ~= "anda" then
-                    local bb = obj:FindFirstAncestorWhichIsA("BillboardGui")
-                    if bb and bb.Enabled then
-                        local part = bb.Adornee or bb.Parent
-                        if part and part:IsA("BasePart") and myRoot then
-                            local dist = (part.Position - myRoot.Position).Magnitude
-                            if dist <= closestDist then
-                                closestDist = dist
-                                bestWord = low
-                                bestId = tostring(obj) .. low
-                            end
-                        elseif not myRoot then
+                if not ignoreList[low] then
+                    local guiHolder = obj:FindFirstAncestorWhichIsA("BillboardGui") or obj:FindFirstAncestorWhichIsA("SurfaceGui")
+                    local isEnabled = true
+                    if guiHolder then isEnabled = guiHolder.Enabled end
+                    if isEnabled then
+                        local dist = 100
+                        local part = guiHolder and (guiHolder.Adornee or guiHolder.Parent)
+                        if part and part:IsA("BasePart") then
+                            dist = (part.Position - camPos).Magnitude
+                        elseif part and part:IsA("Model") and part.PrimaryPart then
+                            dist = (part.PrimaryPart.Position - camPos).Magnitude
+                        end
+                        if dist < bestDist then
+                            bestDist = dist
                             bestWord = low
                             bestId = tostring(obj) .. low
                         end
@@ -368,7 +371,7 @@ task.spawn(function()
                     local prompt, turnId = detectPromptAnywhere()
                     if prompt and turnId ~= lastTurnSignature then
                         lastTurnSignature = turnId
-                        StatusLabel.Text = "Giliranmu! Huruf: " .. string.upper(prompt)
+                        StatusLabel.Text = "Terbaca [" .. string.upper(prompt) .. "]..."
                         task.wait(0.35)
                         local ans = pickBestWord(prompt)
                         if ans then
@@ -377,7 +380,7 @@ task.spawn(function()
                             StatusLabel.Text = "Kata habis: " .. string.upper(prompt)
                         end
                     elseif not prompt then
-                        StatusLabel.Text = "Giliranmu! Membaca huruf..."
+                        StatusLabel.Text = "Giliranmu! Mencari soal..."
                     end
                 else
                     lastTurnSignature = ""
