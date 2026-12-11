@@ -1,15 +1,22 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local VirtualInputManager = game:GetService("VirtualInputManager")
+local VirtualUser = game:GetService("VirtualUser")
 local LocalPlayer = Players.LocalPlayer
 
 local autoPlay = false
 local hardMode = true
 local minimized = false
 local isAnswering = false
-local lastBoxInstance = nil
+local lastTurnKey = ""
 local usedWords = {}
 local wordList = {"abadi","acak","akhir","aktif","alam","aman","anak","angin","angka","angkat","anjing","api","arah","asap","asli","atap","atas","awan","ayam","baca","badai","badan","bagus","bahasa","baik","baju","bakar","balas","balik","bambu","bangun","banjir","bantu","banyak","bapak","barang","barat","baru","basah","batu","bawa","bawah","bayar","bebas","beda","bekerja","belajar","beli","belum","benar","benci","benda","berat","berdiri","beri","berita","besar","besi","besok","biaya","bicara","bintang","biru","bisa","bodoh","bohong","bola","boleh","buah","buang","buat","buka","bukan","bukit","buku","bulan","bulat","bumi","bunga","bunuh","bunyi","burung","busuk","buta","butuh","cabang","cahaya","cair","cantik","capek","cara","cari","catat","cepat","cerah","cerdas","cerita","cinta","cipta","cium","coba","cocok","cuaca","cuci","cukup","curi","dada","daerah","daftar","daging","dalam","damai","danau","dapat","dapur","darah","darat","datang","daun","dekat","dengan","dengar","depan","desa","dingin","diri","doa","dokter","dorong","dosa","dua","duduk","dunia","ekor","emas","empat","enak","enam","energi","fajar","fakta","foto","gajah","gaji","gambar","gampang","ganti","garam","garis","gelap","gelas","gempa","gerak","gigi","gigit","gila","gula","gunung","guru","habis","hadiah","hadir","hakim","halaman","halus","hampir","hancur","hangat","hantu","hapus","harap","harga","hari","harimau","harta","harum","harus","hasil","hati","haus","hebat","hewan","hijau","hilang","hitam","hitung","hujan","hukum","hutan","ibu","ikan","ikat","ikut","ilmu","indah","ingat","ingin","ini","isi","istirahat","jalan","jam","jarak","jarang","jari","jatuh","jauh","jawab","jelas","jembatan","jendela","jenis","jeruk","jiwa","jual","jujur","jumlah","kabar","kaca","kacang","kaki","kalah","kali","kamar","kambing","kami","kamu","kanan","kantor","kapal","karena","karet","karya","kasih","kata","kaya","kayu","kecil","kejar","kelas","keluar","keluarga","kembali","kembang","kenal","kentang","kenyang","kepala","keras","kerja","kertas","ketawa","kiri","kirim","kita","kolam","kopi","kota","kotor","kuat","kucing","kuda","kue","kulit","kunci","kuning","kupu","kurang","kursi","kurus","lagu","lahir","lain","laki","laku","lalat","lama","lampu","langit","langkah","lantai","lapar","lari","laut","lawan","layar","lebar","lebih","leher","lelah","lemah","lemak","lemari","lembah","lembut","lempar","lengkap","lepas","lewat","lihat","lima","lingkaran","listrik","lobak","lompat","loncat","luas","lubang","lucu","luka","lupa","lurus","maaf","macan","mahal","main","makan","malam","malas","malu","mana","mandi","manis","manusia","marah","mari","masa","masak","masalah","masuk","mata","matahari","mati","mau","meja","merah","merdeka","mesin","minum","minyak","miskin","mobil","modal","monyet","muda","mudah","muka","mulai","mulut","murah","murid","musim","musuh","nafas","naik","nama","nasi","negara","nenek","nyaman","nyamuk","nyanyi","nyata","obat","orang","otak","padat","pagi","pahit","pakaian","paksa","paku","paling","panas","pandai","panjang","pantai","papan","pasar","pasir","pasti","patah","payung","pecah","pedas","pegang","pekerjaan","pelan","pelangi","peluk","pendek","penuh","perahu","perang","percaya","perempuan","pergi","periksa","perintah","perlu","perut","pesan","pesta","peta","pikir","pilih","pindah","pinggir","pintar","pintu","piring","pisang","pisau","pohon","polisi","potong","puas","pukul","pulang","pulau","pun","puncak","punya","putih","putus","racun","raja","rajin","ramai","rambut","rasa","rata","ratus","ribu","ringan","roda","rokok","roti","rumah","rumput","rusak","sabar","sabun","sakit","salah","salam","sama","sampah","sampai","sana","sandal","sangat","sapi","satu","saudara","sawah","sayang","sayap","sayur","sebab","sebelah","sebentar","sebut","sedang","sedih","sedikit","segar","sehat","sejarah","sekali","sekarang","sekolah","selalu","selamat","selatan","selesai","semangka","sembuh","semua","semut","senang","sendiri","sendok","senjata","sepak","sepatu","sepeda","serang","sering","sesuai","setuju","siang","siap","siapa","sibuk","sifat","sikat","siku","simpan","sinar","singa","sini","sisa","siswa","soal","sopan","sore","suara","sudah","suka","sulit","sungai","surat","susah","susu","tahu","tahun","tajam","takut","tali","taman","tambah","tanah","tanam","tangan","tangga","tangkap","tanya","tari","tarik","tas","tebal","teduh","tegak","teman","tempat","tenang","tengah","tentara","terang","terbang","terima","tertawa","terus","tetap","tidak","tidur","tiga","tikus","timur","tinggal","tinggi","tipis","toko","tolong","topi","tua","tuhan","tujuan","tujuh","tukang","tulang","tulis","tumbuh","tunggu","turun","tutup","uang","udara","ujung","ular","ulang","umur","undang","ungu","untuk","usaha","usia","utama","utara","wajah","waktu","warna","warung","yakin","zaman","zigzag","zona"}
+
+LocalPlayer.Idled:Connect(function()
+    VirtualUser:Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+    task.wait(1)
+    VirtualUser:Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+end)
 
 task.spawn(function()
     local ok, res = pcall(function()
@@ -219,32 +226,56 @@ local function clickVirtualButton(btn)
     return true
 end
 
-local function findCenterPromptLabel()
+local function detectPromptAnywhere()
     local vp = workspace.CurrentCamera.ViewportSize
-    local bestLabel = nil
-    local bestScore = -1
-    for _, gui in ipairs(LocalPlayer.PlayerGui:GetDescendants()) do
-        if gui:IsA("TextLabel") and not gui:IsDescendantOf(ScreenGui) and isGuiReallyVisible(gui) then
-            local raw = gui.Text:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$")
-            if raw ~= "" and raw:match("^[A-Za-z]{1,4}$") then
-                local pos = gui.AbsolutePosition
-                local size = gui.AbsoluteSize
-                local cx = pos.X + (size.X / 2)
-                local cy = pos.Y + (size.Y / 2)
-                if cx > (vp.X * 0.25) and cx < (vp.X * 0.75) and cy > (vp.Y * 0.15) and cy < (vp.Y * 0.52) then
-                    local low = raw:lower()
-                    if low ~= "play" and low ~= "exit" and low ~= "shop" and low ~= "menu" then
-                        local score = (gui.TextSize or 14) + size.Y
-                        if score > bestScore then
-                            bestScore = score
-                            bestLabel = gui
+    local char = LocalPlayer.Character
+    local myHead = char and char:FindFirstChild("Head")
+
+    for _, obj in ipairs(LocalPlayer.PlayerGui:GetDescendants()) do
+        if obj:IsA("TextLabel") and not obj:IsDescendantOf(ScreenGui) and isGuiReallyVisible(obj) then
+            local raw = obj.Text:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$")
+            local ext = raw:match("[:%-]%s*([A-Za-z]{1,4})%s*$")
+            if ext then
+                return ext:lower(), tostring(obj) .. ext
+            end
+            if raw:match("^[A-Za-z]{1,4}$") and obj.AbsolutePosition.Y < (vp.Y * 0.50) then
+                local low = raw:lower()
+                if low ~= "play" and low ~= "exit" and low ~= "shop" and low ~= "menu" and low ~= "toko" then
+                    return low, tostring(obj) .. low
+                end
+            end
+        end
+    end
+
+    if myHead then
+        local bestWord = nil
+        local bestId = nil
+        local closestDist = 18
+        for _, obj in ipairs(workspace:GetDescendants()) do
+            if obj:IsA("TextLabel") then
+                local bb = obj:FindFirstAncestorWhichIsA("BillboardGui")
+                if bb and bb.Enabled and bb.Adornee and bb.Adornee:IsA("BasePart") then
+                    local dist = (bb.Adornee.Position - myHead.Position).Magnitude
+                    if dist <= closestDist then
+                        local raw = obj.Text:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$")
+                        if raw:match("^[A-Za-z]{1,4}$") then
+                            local low = raw:lower()
+                            if low ~= "slamm" and low ~= "you" and low ~= "anda" then
+                                closestDist = dist
+                                bestWord = low
+                                bestId = tostring(obj) .. low
+                            end
                         end
                     end
                 end
             end
         end
+        if bestWord then
+            return bestWord, bestId
+        end
     end
-    return bestLabel
+
+    return nil, nil
 end
 
 local function typeAndSubmitWord(word, promptPrefix)
@@ -291,24 +322,23 @@ task.spawn(function()
     while task.wait(0.25) do
         if autoPlay and not isAnswering then
             local kirimBtn = findOnScreenKey("kirim") or findOnScreenKey("send")
-            local promptLbl = findCenterPromptLabel()
-            if kirimBtn and promptLbl then
-                local raw = promptLbl.Text:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$"):lower()
-                if raw ~= "" and promptLbl ~= lastBoxInstance then
-                    lastBoxInstance = promptLbl
-                    StatusLabel.Text = "Giliranmu! Huruf: " .. string.upper(raw)
+            if kirimBtn then
+                local prompt, turnId = detectPromptAnywhere()
+                if prompt and turnId ~= lastTurnKey then
+                    lastTurnKey = turnId
+                    StatusLabel.Text = "Giliranmu! Huruf: " .. string.upper(prompt)
                     task.wait(0.35)
-                    local ans = pickBestWord(raw)
+                    local ans = pickBestWord(prompt)
                     if ans then
-                        typeAndSubmitWord(ans, raw)
+                        typeAndSubmitWord(ans, prompt)
                     else
-                        StatusLabel.Text = "Kata habis untuk: " .. string.upper(raw)
+                        StatusLabel.Text = "Kata habis: " .. string.upper(prompt)
                     end
+                elseif not prompt then
+                    StatusLabel.Text = "Giliranmu! Membaca huruf..."
                 end
             else
-                if not kirimBtn then
-                    lastBoxInstance = nil
-                end
+                lastTurnKey = ""
                 StatusLabel.Text = "Menunggu giliran kamu..."
             end
         end
@@ -317,7 +347,7 @@ end)
 
 AutoBtn.MouseButton1Click:Connect(function()
     autoPlay = not autoPlay
-    lastBoxInstance = nil
+    lastTurnKey = ""
     AutoBtn.Text = autoPlay and "AUTO JAWAB: ON" or "AUTO JAWAB: OFF"
     AutoBtn.BackgroundColor3 = autoPlay and Color3.fromRGB(46, 160, 75) or Color3.fromRGB(180, 50, 50)
     StatusLabel.Text = autoPlay and "Menunggu giliran kamu..." or "Auto Jawab dimatikan"
