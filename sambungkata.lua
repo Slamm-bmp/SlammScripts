@@ -1,6 +1,5 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TextChatService = game:GetService("TextChatService")
 local VirtualInputManager = game:GetService("VirtualInputManager")
 local LocalPlayer = Players.LocalPlayer
 
@@ -48,7 +47,7 @@ MainFrame.Name = "AutoSambungKataFrame"
 MainFrame.Parent = ScreenGui
 MainFrame.BackgroundColor3 = Color3.fromRGB(26, 26, 32)
 MainFrame.BorderSizePixel = 0
-MainFrame.Position = UDim2.new(0.08, 0, 0.25, 0)
+MainFrame.Position = UDim2.new(0.05, 0, 0.22, 0)
 MainFrame.Size = UDim2.new(0, 215, 0, 195)
 MainFrame.Active = true
 MainFrame.Draggable = true
@@ -141,7 +140,6 @@ Watermark.Font = Enum.Font.GothamSemibold
 Watermark.Text = "By: Slamm"
 Watermark.TextColor3 = Color3.fromRGB(150, 150, 165)
 Watermark.TextSize = 11
-
 local function isHardEnding(w)
     local l1, l2 = string.sub(w, -1), string.sub(w, -2)
     return (l1 == "x" or l1 == "z" or l1 == "q" or l1 == "f" or l1 == "v" or l1 == "y" or l1 == "w" or l2 == "ng" or l2 == "ny" or l2 == "kh" or l2 == "sy")
@@ -164,18 +162,29 @@ local function pickBestWord(prefix)
     return bestHard or bestNormal
 end
 
--- Fungsi Cek Apakah Kotak Input Game Muncul (Tanda Giliran Kita)
-local function getActiveGameInput()
+local function isGuiReallyVisible(obj)
+    local p = obj
+    while p and p:IsA("GuiObject") do
+        if not p.Visible then return false end
+        p = p.Parent
+    end
+    return true
+end
+
+local function findOnScreenKey(targetText)
+    targetText = string.lower(targetText)
     for _, gui in ipairs(LocalPlayer.PlayerGui:GetDescendants()) do
-        if gui:IsA("TextBox") and not gui:IsDescendantOf(ScreenGui) then
-            if gui.Visible and gui.TextEditable then
-                local parentVisible = true
-                local p = gui.Parent
-                while p and p:IsA("GuiObject") do
-                    if not p.Visible then parentVisible = false break end
-                    p = p.Parent
+        if not gui:IsDescendantOf(ScreenGui) and isGuiReallyVisible(gui) then
+            if gui:IsA("TextButton") or gui:IsA("ImageButton") then
+                local btnTxt = ""
+                if gui:IsA("TextButton") then
+                    btnTxt = gui.Text
+                else
+                    local lbl = gui:FindFirstChildWhichIsA("TextLabel", true)
+                    if lbl then btnTxt = lbl.Text end
                 end
-                if parentVisible then
+                local clean = string.lower(btnTxt:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$"))
+                if clean == targetText then
                     return gui
                 end
             end
@@ -184,18 +193,33 @@ local function getActiveGameInput()
     return nil
 end
 
--- Fungsi Cek Giliran Kita Lewat Teks Layar atau Input Box
+local function clickVirtualButton(btn)
+    if not btn then return false end
+    pcall(function()
+        if firesignal then
+            firesignal(btn.MouseButton1Click)
+            firesignal(btn.Activated)
+        end
+    end)
+    pcall(function()
+        local pos = btn.AbsolutePosition
+        local size = btn.AbsoluteSize
+        local cx = pos.X + (size.X / 2)
+        local cy = pos.Y + (size.Y / 2) + 36
+        VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, true, game, 1)
+        task.wait(0.03)
+        VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, false, game, 1)
+    end)
+    return true
+end
+
 local function checkIsMyTurn()
-    if getActiveGameInput() then return true end
-    local myName = string.lower(LocalPlayer.Name)
-    local myDisplay = string.lower(LocalPlayer.DisplayName)
+    local kirimBtn = findOnScreenKey("kirim") or findOnScreenKey("send") or findOnScreenKey("enter")
+    if kirimBtn then return true end
     for _, gui in ipairs(LocalPlayer.PlayerGui:GetDescendants()) do
-        if gui:IsA("TextLabel") and gui.Visible and not gui:IsDescendantOf(ScreenGui) then
+        if gui:IsA("TextLabel") and not gui:IsDescendantOf(ScreenGui) and isGuiReallyVisible(gui) then
             local txt = string.lower(gui.Text:gsub("<[^>]+>", ""))
-            if txt:find("giliranmu") or txt:find("your turn") or txt:find("giliran kamu") or txt:find("ketik") or txt:find("type a word") then
-                return true
-            end
-            if (txt:find("giliran") or txt:find("turn")) and (txt:find(myName) or txt:find(myDisplay)) then
+            if txt:find("tulis kata yang diawali") or txt:find("giliranmu") or txt:find("your turn") then
                 return true
             end
         end
@@ -203,34 +227,35 @@ local function checkIsMyTurn()
     return false
 end
 
--- Fungsi Deteksi Huruf Soal Paling Akurat
 local function detectGamePrompt()
     local bestPrompt = nil
-    local highestScore = 0
-
-    local function scanContainer(container)
-        for _, obj in ipairs(container:GetDescendants()) do
-            if obj:IsA("TextLabel") and not obj:IsDescendantOf(ScreenGui) then
-                local isVis = true
-                if obj:IsA("GuiObject") then isVis = obj.Visible end
-                if isVis and obj.Text ~= "" then
-                    local raw = obj.Text:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$")
+    local highestScore = -1
+    for _, gui in ipairs(LocalPlayer.PlayerGui:GetDescendants()) do
+        if gui:IsA("TextLabel") and not gui:IsDescendantOf(ScreenGui) and isGuiReallyVisible(gui) then
+            local raw = gui.Text:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$")
+            if raw ~= "" then
+                local isKeyboardLetter = false
+                if gui.Parent and (gui.Parent:IsA("TextButton") or gui.Parent:IsA("ImageButton")) then
+                    isKeyboardLetter = true
+                end
+                if gui.AbsolutePosition.Y > (workspace.CurrentCamera.ViewportSize.Y * 0.52) then
+                    isKeyboardLetter = true
+                end
+                if not isKeyboardLetter then
                     local candidate = nil
-                    local score = obj.TextSize or 14
-
-                    -- Pola 1: Teks murni 1-4 huruf (misal "A" atau "KA")
-                    if raw:match("^[A-Za-z]{1,4}$") and raw:lower() ~= "play" and raw:lower() ~= "exit" and raw:lower() ~= "shop" and raw:lower() ~= "menu" then
-                        candidate = raw:lower()
-                        score = score + 20
+                    local score = gui.TextSize or 14
+                    if raw:match("^[A-Za-z]{1,4}$") then
+                        local low = raw:lower()
+                        if low ~= "play" and low ~= "exit" and low ~= "shop" and low ~= "menu" and low ~= "batal" and low ~= "hapus" and low ~= "kirim" then
+                            candidate = low
+                            score = score + 50
+                        end
                     end
-
-                    -- Pola 2: Teks berformat "Awalan: A" atau "Huruf: KA"
-                    local ext = raw:match("[:%-]%s*([A-Za-z]{1,4})$")
+                    local ext = raw:match("[:%-]%s*([A-Za-z]{1,4})%s*$")
                     if ext then
                         candidate = ext:lower()
-                        score = score + 30
+                        score = score + 60
                     end
-
                     if candidate and score > highestScore then
                         highestScore = score
                         bestPrompt = candidate
@@ -239,36 +264,43 @@ local function detectGamePrompt()
             end
         end
     end
-
-    scanContainer(LocalPlayer.PlayerGui)
-    if not bestPrompt then
-        scanContainer(workspace)
-    end
     return bestPrompt
 end
 
-local function typeAndSubmitWord(word)
+local function typeAndSubmitWord(word, promptPrefix)
     if not word or isAnswering then return end
     isAnswering = true
     answeredThisTurn = true
     usedWords[word] = true
-    StatusLabel.Text = "Menjawab: " .. string.upper(word)
+    StatusLabel.Text = "Mengetik: " .. string.upper(word)
 
-    local targetBox = getActiveGameInput()
-    if targetBox then
-        targetBox:CaptureFocus()
-        targetBox.Text = ""
-        for i = 1, #word do
-            targetBox.Text = string.sub(word, 1, i)
-            task.wait(0.04)
+    local startIdx = 1
+    if promptPrefix and string.sub(word, 1, #promptPrefix) == promptPrefix then
+        startIdx = #promptPrefix + 1
+    end
+
+    for i = startIdx, #word do
+        local ch = string.sub(word, i, i)
+        local keyBtn = findOnScreenKey(ch)
+        if keyBtn then
+            clickVirtualButton(keyBtn)
+        else
+            pcall(function()
+                local keyCode = Enum.KeyCode[string.upper(ch)]
+                if keyCode then
+                    VirtualInputManager:SendKeyEvent(true, keyCode, false, game)
+                    task.wait(0.03)
+                    VirtualInputManager:SendKeyEvent(false, keyCode, false, game)
+                end
+            end)
         end
-        task.wait(0.08)
-        targetBox:ReleaseFocus(true)
-        pcall(function()
-            VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Return, false, game)
-            task.wait(0.04)
-            VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Return, false, game)
-        end)
+        task.wait(math.random(12, 24) / 100)
+    end
+
+    task.wait(0.18)
+    local kirimBtn = findOnScreenKey("kirim") or findOnScreenKey("send") or findOnScreenKey("enter")
+    if kirimBtn then
+        clickVirtualButton(kirimBtn)
     end
 
     for _, rem in ipairs(ReplicatedStorage:GetDescendants()) do
@@ -280,20 +312,8 @@ local function typeAndSubmitWord(word)
         end
     end
 
-    pcall(function()
-        if TextChatService.ChatVersion == Enum.ChatVersion.TextChatService then
-            local ch = TextChatService.TextChannels:FindFirstChild("RBXGeneral")
-            if ch then ch:SendAsync(word) end
-        else
-            local say = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
-            if say and say:FindFirstChild("SayMessageRequest") then
-                say.SayMessageRequest:FireServer(word, "All")
-            end
-        end
-    end)
-
     StatusLabel.Text = "Terkirim: " .. string.upper(word)
-    task.wait(1)
+    task.wait(0.8)
     isAnswering = false
 end
 
@@ -305,9 +325,11 @@ task.spawn(function()
                 if not answeredThisTurn then
                     local prompt = detectGamePrompt()
                     if prompt then
+                        StatusLabel.Text = "Awalan [" .. string.upper(prompt) .. "]..."
+                        task.wait(0.35)
                         local ans = pickBestWord(prompt)
                         if ans then
-                            typeAndSubmitWord(ans)
+                            typeAndSubmitWord(ans, prompt)
                         else
                             StatusLabel.Text = "Tidak ada kata: " .. string.upper(prompt)
                         end
@@ -318,7 +340,6 @@ task.spawn(function()
                     StatusLabel.Text = "Menunggu giliran lawan..."
                 end
             else
-                -- Reset otomatis saat giliran berpindah ke lawan
                 if answeredThisTurn then
                     answeredThisTurn = false
                 end
@@ -343,10 +364,11 @@ ModeBtn.MouseButton1Click:Connect(function()
 end)
 
 ManualBtn.MouseButton1Click:Connect(function()
-    local ans = pickBestWord(InputBox.Text)
+    local prefix = InputBox.Text
+    local ans = pickBestWord(prefix)
     if ans then
-        typeAndSubmitWord(ans)
         InputBox.Text = ""
+        typeAndSubmitWord(ans, string.lower(prefix:match("^%s*(.-)%s*$")))
     else
         StatusLabel.Text = "Kata tidak ditemukan!"
     end
