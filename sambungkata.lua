@@ -263,60 +263,54 @@ local function handlePickLetterPhase()
     return false
 end
 
-local function detectPromptAnywhere()
+local function detectPromptEverywhere()
     local vp = workspace.CurrentCamera.ViewportSize
-    local camPos = workspace.CurrentCamera.CFrame.Position
-    local ignoreList = {play=true, exit=true, shop=true, menu=true, toko=true, vip=true, you=true, anda=true, ni=true, me=true, on=true, off=true}
+    local ignoreList = {play=true, exit=true, shop=true, menu=true, toko=true, vip=true, you=true, anda=true, ni=true, me=true, on=true, off=true, x=true}
 
+    -- 1. Cek semua GUI di PlayerGui termasuk BillboardGui yang di-parent ke PlayerGui
     for _, obj in ipairs(LocalPlayer.PlayerGui:GetDescendants()) do
-        if obj:IsA("TextLabel") and not obj:IsDescendantOf(ScreenGui) and isGuiReallyVisible(obj) then
+        if (obj:IsA("TextLabel") or obj:IsA("TextBox")) and not obj:IsDescendantOf(ScreenGui) then
             local raw = obj.Text:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$")
-            local ext = raw:match("[:%-]%s*([A-Za-z]{1,4})%s*$")
-            if ext then
-                return ext:lower(), tostring(obj) .. ext
-            end
-            if raw:match("^[A-Za-z]{1,4}$") and obj.AbsolutePosition.Y < (vp.Y * 0.48) then
-                local low = raw:lower()
-                if not ignoreList[low] then
-                    return low, tostring(obj) .. low
+            if raw ~= "" then
+                local ext = raw:match("[:%-]%s*([A-Za-z]{1,4})%s*$")
+                if ext and not ignoreList[ext:lower()] then
+                    return ext:lower(), tostring(obj) .. ext
                 end
-            end
-        end
-    end
-
-    local bestWord = nil
-    local bestId = nil
-    local bestDist = 9999
-
-    for _, obj in ipairs(workspace:GetDescendants()) do
-        if obj:IsA("TextLabel") or obj:IsA("TextBox") then
-            local raw = obj.Text:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$")
-            if raw:match("^[A-Za-z]{1,4}$") then
-                local low = raw:lower()
-                if not ignoreList[low] then
-                    local guiHolder = obj:FindFirstAncestorWhichIsA("BillboardGui") or obj:FindFirstAncestorWhichIsA("SurfaceGui")
-                    local isEnabled = true
-                    if guiHolder then isEnabled = guiHolder.Enabled end
-                    if isEnabled then
-                        local dist = 100
-                        local part = guiHolder and (guiHolder.Adornee or guiHolder.Parent)
-                        if part and part:IsA("BasePart") then
-                            dist = (part.Position - camPos).Magnitude
-                        elseif part and part:IsA("Model") and part.PrimaryPart then
-                            dist = (part.PrimaryPart.Position - camPos).Magnitude
-                        end
-                        if dist < bestDist then
-                            bestDist = dist
-                            bestWord = low
-                            bestId = tostring(obj) .. low
-                        end
+                local inBillboard = obj:FindFirstAncestorWhichIsA("BillboardGui")
+                if inBillboard then
+                    if raw:match("^[A-Za-z]{1,4}$") and not ignoreList[raw:lower()] then
+                        return raw:lower(), tostring(obj) .. raw
+                    end
+                elseif isGuiReallyVisible(obj) and obj.AbsolutePosition.Y < (vp.Y * 0.48) then
+                    if raw:match("^[A-Za-z]{1,4}$") and not ignoreList[raw:lower()] then
+                        return raw:lower(), tostring(obj) .. raw
                     end
                 end
             end
         end
     end
 
-    return bestWord, bestId
+    -- 2. Cek semua objek di Workspace
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("TextLabel") or obj:IsA("TextBox") then
+            local raw = obj.Text:gsub("<[^>]+>", ""):match("^%s*(.-)%s*$")
+            if raw:match("^[A-Za-z]{1,4}$") and not ignoreList[raw:lower()] then
+                return raw:lower(), tostring(obj) .. raw
+            end
+        end
+    end
+
+    -- 3. Cek RemoteEvent / StringValue di ReplicatedStorage yang menyimpan huruf giliran
+    for _, val in ipairs(ReplicatedStorage:GetDescendants()) do
+        if val:IsA("StringValue") then
+            local raw = val.Value:match("^%s*(.-)%s*$")
+            if raw:match("^[A-Za-z]{1,4}$") and not ignoreList[raw:lower()] then
+                return raw:lower(), tostring(val) .. raw
+            end
+        end
+    end
+
+    return nil, nil
 end
 
 local function typeAndSubmitWord(word, promptPrefix)
@@ -368,10 +362,10 @@ task.spawn(function()
             else
                 local kirimBtn = findOnScreenKey("kirim") or findOnScreenKey("send")
                 if kirimBtn then
-                    local prompt, turnId = detectPromptAnywhere()
+                    local prompt, turnId = detectPromptEverywhere()
                     if prompt and turnId ~= lastTurnSignature then
                         lastTurnSignature = turnId
-                        StatusLabel.Text = "Terbaca [" .. string.upper(prompt) .. "]..."
+                        StatusLabel.Text = "Dapat huruf [" .. string.upper(prompt) .. "]!"
                         task.wait(0.35)
                         local ans = pickBestWord(prompt)
                         if ans then
@@ -380,7 +374,7 @@ task.spawn(function()
                             StatusLabel.Text = "Kata habis: " .. string.upper(prompt)
                         end
                     elseif not prompt then
-                        StatusLabel.Text = "Giliranmu! Mencari soal..."
+                        StatusLabel.Text = "Giliranmu! Tidak ada teks soal..."
                     end
                 else
                     lastTurnSignature = ""
