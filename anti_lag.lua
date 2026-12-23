@@ -1,10 +1,10 @@
 -- Obfuscated by Slamm Obfuscator
 return(function()
-local OoTILZL="W*R(c;yO&iM?NrYEnb5L-:jV4U^aGvzBe.XHod%3Qq!@$6I[JD#sxkF+<_l|S)tT"
-local XqODNNn=193
-local mrvepVL={16,38,24,4,19,42,14,20,1,18,29,7,11,40,31,26,6,13,9,36,45,3,25,32,21,41,28,15,0,34,33,5,23,35,37,10,27,17,44,8,39,30,43,2,22,12}
-local LSOOPGm={[26]="e(:(B(LRoRo(M(M(vRoRr(tWxWOWd*aRrWa*D*;Rr*MRIWIR$WR([*?(FW6RlRyW[*",[40]="$Wl*DW&Rq(#WzRH*O*4W.Rt*W*@(&Rx([(&WYRb*6W3W)(iRB*EWzW:(",[38]="I(5(*RtWL(5*dWXR$WM(:RM(eRTW.W[*)*[*vR)W*RFR.WE*rR-*)*I(vR&(;W&R%W%RX(s(rW",[272861]="|(!RBR3Wy(3Rx(M(@(@*3*U*k*4(-WTWIWk*nR**dWORs*G([**RI*J*lRSR?(WRv*!*T(E*VRQR|*nR;*%*(*",[3]="(R&W[R5*[(-(WWI*o(QR!W%R!Wo(6R[(YW<Wx*Q*VWlR@WvRR*@(TRYR_*X(F*lWs*(RH(",[18]="LW5*TWG*t(OW%R6RzRM*S(a*B(@(GWM*3W%WJ*xR(*r(",[0]="(*#*O(+*ERIWk(MWdR@RU(r*(*F*s(DW4(T*S*B(eW^WV*W*IWWRV*UWGRrWb(?(n(sRvW",[27]="#Ri(D(%Wv*DWzWd(|(_WJWE([W_(H(M($(T(",[39]="a(F*5We(.RXRvWaRF(zRR*YRkRz(<(XRtWO*B*x(%*l(",[36]="L*BWS(!RH(x*y*:WsW[WSW$WyRb*4*UW&R<*)WiRJ*R*3(:(T*",[13]="FWW([*o*iWS($*X(-Ws(J(c*MW)Wj*?R6*",[34]="WR4(OW!(<W|W4RbRY(a*I*V*Y(+WV*+WM(:RcWtWB(sR.*VW[(:*ERWRtRl((R((:W^W^(IR",[33]="GRq*%(X*:($RTR<(3(xW_*5*U(j*QRdRzR.W:RN(6*SRQRQ*.W5(GW[(FW",[45]="b(W(5RkWy*VWWR|Rd(vW_W@*3*d*T(VW#(QRDW4WzWWWBW-WW()R",[9]="MR3Rl*|(RW)*t*b(b()*JRXWO(&(eR_(&*F*DR[*eReR[R",[23]="T(XWl(?(b*UWr(MWl(IR(W[R_WGW:*a*j(c*tR((L*kR",[32]="$(F*3*JR?WMRjW6*M(QWvR+Rz*qRtWzRNRE(:*qWWW<(WW<WYR5R+(;(_W!*xW-(JR",[16]="J*SRH(vWN(DReWYR:*$RrRrWBW&*|*#*nWFR$R#*k((W6(:R+*;*RRMR+W:Rr(q(.*",[465392]="NWtR+Rv*t*lW-W<R.RjW<*HW_(jWoWYRtRF(dRG(5*L*r(M*$*xWj(!RX(M(E**(lWY*[*%RjWF*6W***R?R.(3W",[1]="dW$*O(*Ra(YW((c(^WF(d(_(yRU*5R4()(Y*FWMWqWvR.Wn*GWn(%(U(F*eWRW_(.WkR",[35]="X(;(;Ws*$W%(+WI(-RiWHRTR4Ry*WRrWkWbR*W$(<W",[495512]="bR(*%*YRX(FWRWcWsWWR_*rWT(MW)RvWVWe(M*5R@W_WbRd*yWH(HRU*4*i*k(e(|(ORc(4R5*D*r(W(|(D*l*+*+WN*n*@WVRv($RFRN(N(#*",[12]="cW;(RRLWR*|(t(I*k*sWe*j*y(|Ry(IW#Ri*iR|*z*&RH*sW<(yRQ**W?R.(Y*L*",[22]="_(d*aWaWUW.W(*&W3*kRURn*:(?Ro*^((RBRF(l(i(l(RW^W#(qRIREW",[25]="6W|RVW&RY*cW4R_(s*[R@RDW|RYWo*qR4RQ(?(HWUWM*WR",[610811]="a(#*zR&(F*d*xW6Wy*^(6Wd*EWIW$RNR3R!(e*!(sR$(*(S*?RHROR^RLR|R3W&**WB*ORe*t*",[7]="lW@R@RO(XWN(S*I*i(T(N*l*.Wz(n(4*I(zWs(eW*(((;WER)W<RF*bRo*BRtRB*",[277902]="|WB(U(ORn*YW|W_R;*@RvR^*oRNRV(e(B*MR|*b*J(xWbWM(x*&(ORVWRWVW@R?W<R%(;R*(?Wc(FR;(^(t($WNRtWQW",[14]="rRoWJ*t()W+*R*Y*iR_(b*6RrR<(:We*MW6*k*vW(Ry*i*XW3RFWU(c*G(e(nWqW^W:W-(YRYR",[863456]="YWsWWWVRbWQRdWW*$W6WeRD(oW[*JR-RWR4W)Wi*<R(Wn(_Rs*iR<(.(Q*4WL(yW(R<W?*_(v(O*W(",[37]="E(d(k(?R:*N(-WER_*?(d*_Ri(E(HR;(bRER.*R(i(O*xRc(XRR*|*TWVWk*sRL(^RWW5(kRk*",[17]="EW;RlW#*-(+R_(bWnRe(H(5*4(tWoW*WMW#*z*y*!WM*#WG*c*",[44]="DR?RRW[*6WaRLRrW?WVR;*D(+(eWQ*5*sRIR%Rt*HW",[2]="3Rj(<WEW6Rt*+(BWx(6Rv(qWd*W(eWz(*W:*[(J(+R&(l*_WO(:($RnW",[768428]="W*n(M(6*3RJ(X(a([RdRQ*<RQWLWcR:(U*U*$*DRiRo*zWXWVW|W%(_WlWF(**d*H*O*n(^RER.RyWo(",[21]="nRUWE(MRE*+(cW;(&*oRq*S*+*a(?*3(;WBWx*TR#WMRn(N(",[5]="n*^Wa(dRjWFW&R6Rv(T*$*n*6W5(z(W*UR|*W*BRvW",[15]=":RX*(*H*bRq*aRv*MR5*B(QR[*N*;*B*+Wx(b(GR",[24]="5W:RdWJ(N*cR*W?W)(c*5W[R**BRY*O(*RV(sR",[618364]="bWjR?W)(%R_W5(jWV(kRoRqR)R)(BRqR5R[Rj(Y(&R@Re(T*3*t*#RQ*",[29]="@*;*&*4RG*?*D(H()WcR!WSWdWYR-(U*:*T(dR;*NRnWT(MWF(:*WRERsWVR*W)R6*sRx*",[20]="@Rj(r(%R-(!WW(^(@W.RI*@(|WW*#*tRX*H(kW@*UW4WO*Q*<RrRRW.*6WdRH(zR)*HR)W!W",[6]="UWF(k(O(?(oWl(I*:R.RaR6W$RIWBWE*TWkWHW:(*W-WMRoWoWLRWRJ*&WH(bWV*G*jW",[31]="X*[R5(H*F*sWMR;WJ(Y*b*)W)REWaR.WbRF(YRlRER|RL(^*YRO*x*lWiWdW",[980244]="l*k(@WqW$*(RER3WzWU(bWsW%W@RB(o*^(xR*(ORcRlR@W((RWWRi*XWrRI(aRzWoWq(@WE(d*qW-*^*5WzW_*",[19]="$W-Wx(*(+R*(:*s*OW^(V(cR#(6RD(_RL(GWy(|R4*YW4WcR+(@(xWtRdWIR|*G(-*iW",[28]="j*VW@*G(XRJ*<*%(#RcWWR+R$W)(**qRb(+R:*<R:*@RrWj*VRE(F*nWL(UR:*_(b(DR",[11]=".(OWRW**^*T(I(U($W@(FR6*O(5*yRD(%*((B*?WaRV(z*eR[W",[8]="XRTWR($*5*OWe*+RvRR(r(v*|W$*B*NR%(qW@R:([WGRl(",[221986]="rRlW4WoRc(aW<WqR5*MRcR)WaR!*)(?*TW)(:*i*(RU*:(tRFW+R.(SRX*U(*(v(c(|R+*XRo(^WL(rWaRdWN*",[42]="GW4WO(r(3W;(HRy*j(l*!WEW@RDW+(3*iRo*WRH*v(zWx(JW^*$Wt(XWj(#WEWk*",[620228]="W(.WNRFW_R%*@(<*5RN*@*SR**WW:R_*O(<WnW_(n(UWJW*(jW-RS*vW_RFRO*)*<(B(c(y*tW-*zR3(TWy*",[4]="r*n**RL*J(?(d*G*N(oW%WOWc(WWYRe*L(^Wj(NRM(!(lRsRQRl(v*S*yRiWr(D(z(4R",[10]="<RzWv*HWt(H(UW((sRiWQR[WnRl(L(i(_R%*@(sWx(G*!WLW$(kW&*GWB(4WHW|Ra(T(k(IR",[43]="H*R*3R<*FWRW@Rn*WR[*4*^*+*#RoRrRW*[Rd*O(+Wx*;W^(i*!RMR",[30]=")WLR*(aWTW3WSRD*I(XWs(b()(+RRWV(!RaR!WW*bW!Rq(#R+(",[41]="T*SWyRR*&WG(yWRRSWGRX(6*|WeWVRrWLRB(R*lR;*ORdR;W(*LR;*)(%WE*6R"}
-local function wRtKeug(a,b)
+local raVUkxl="pN0j.d}fD>MZm%BFzQ+Jq;Ek?[u@O<PAh5gGK74sXWwx(ty,$l{o=!)Ca]UV-H98"
+local nSiEqbT=73
+local HCgCYIf={51,52,12,48,35,2,20,29,10,40,22,25,36,47,31,0,33,38,49,24,1,45,18,55,13,3,54,34,46,21,53,9,11,17,19,5,16,37,39,23,4,41,44,7,42,26,8,43,32,57,14,15,28,56,6,30,50,27}
+local BXcPhPe={[10]="$j4jV0BpBN=jBjU0hNuNoj;0XN)NHj{0oj.j)p7N9j00k09jH0Zp.N%jf0X0]p,N",[5]="E0%N]j{p,pZpw0=0+0apjp?NwN-0sNQpsjd0NjhN)plN.N{0BN",[4]="]0-pxj50zj40Oj0NlN]jPN?pJ0[0=0[po0Xj70[0k0J0$j$pM0<NOj",[57]="?j)jm0XpxpEjwNj0ypONZpdjsjjpjp@NgNO0HNzp{N",[44]="}pwN)jdpUN,0pNw0V0=jENt0Q0ljZNxj!j]N+j{pMNop",[31]="!j[NAjyjfN<pNj9pxj>jK0[NCpMpWN,p@N]jAjWN",[16]="=0BNJ0Fp@pEN.jajupQjkN(jgjHjE0.Nmj0NEjsNKj]px0<NFp5N?N00",[51]="ENoNHpPNz0(0gj5NAj5pmpzNfN%07N>NC0MjQjAp",[3]="wp{j90-N40DjOj.N(0%ppptj)j,0+NVjU0kpjjt0ZN]j4phN}N70aN-pXp<NxN]N]pmpj0",[146425]="ZNWNkj)NgNjNHj{j5N0pBNPN!N,ptN4jujF0tpMp,jaN{0Fj=N0jkpu0zp5N",[650444]="ENxp4NaNkplN=pONGp]j%NkjBN}j>jJ0Q0VpaN[0dp,0CpM0HpBNl0!joN{N.jAjhjMN4p+NzN",[26]="dp>0Nphjtp7pHNa0E0.0Aj@N>NNNspk0uN",[23]="d0Q07pKNkpgpg0]jtN!05j=0!NENCpg0GN9j=N(jz0Njp0f0?0wp)p>jyjoNkN",[13]="lp0Nu0(j7N80XjVjHjkNHN!pCj!ptNzjJpuNq0,NZ0Bj>050,07pkpsNG0A0oppNy0908Nd0",[20]="xp-0wpajQNGjGj(N!jZj]NjNjjpNC0BNBpZpAj[0QN-N>Nm0NNPN",[41]="dj$NqNHpX0KNAp@NH0)pppa0VNJjAj[0oNCp@0OpwNDNQjXptN",[25]=")Nxj8p0pWj9pmpNj+p,NdN7pujJNa0Pp9jUNzj[jHpAp;pdN8jg0$pWj70",[33]="fNxpVjsp7080.0,0{jM0$0mNKp7pEjZp4pK00N[0lN@NqNU0yNBj}0DpAps0fNOj",[451765]="jpm0>0E0>j%0]0jjZp7NHjQp+jMpK0]NxNW0WjGjjpkjWNaNKjDpwNm0{N]pGjwNoNlNw0f0ajAN$N0NQN)0Hj",[18]="4jpjGp$j;pa0HjoNZN9Nu0=0fjGNh0P00jZp?pajdN.j(NoNa0NjtNZp>0QjJN@pPpWNHjq0",[49]="yNPp}0fp+p)0%N%pjj9NaNfjAp!0V0>NJj+N.0",[14]=">p4j!jCjVpKNwpPp!0ljxNjj%pVN(N=pENDpmp9N90>pApMjXjy0",[29]="D0Qjw0<NfjC08pVNOj(NxjPN(NE0ppx0$08j",[8]="%p@p}0}Nsjw0uNzpzNo0<0wp808N-jFj<jujmN>p)Nj0Hp7pzj$0G0%jdp4jZjEjNjGjXNf0aj",[56]="}Npj!NBNUN!0(0)j4NNN>p%jFp%jwj0NfNhjKpAjOp",[47]=".0;N+Ndju0Vjg05N?N-0(N;NOpMp9N{0V0hjsp-0Xjl0yp.jWp",[52]="t0H0xj,NANopjNHNZpBp)px04NMjJjtjB0]0G0jj40djNjB05p,ju0o0Ep",[22]=")jdp<0>jhpaNVNt0HjWp.j80U00pNN<NNp%N-07pMNJjgNjN}N70H0jN%N$0",[0]="xp0NFpA0Aj4p<0u0HNoN]p!NVpEjxN[0ajkp.pF0?N0pkNa0)ppjF0Q0mN;j>p",[30]="ajgN@p]jypV0J0DpUNPjgpo0<p@p>jh0Cpzppp<jUNQN",[300654]="5p40gjw0mNup}j;0)0UNUNtpFjENEj4pJ0pp.pQ0)pP0qjmN>p%N$j[j(0s0Z0",[40]="9jpp7p90W04jVjEjtp?0GN-0[jwjoNgN}p",[1]="NNU0kp8jsN<p(jt0zj;jCNtjFp=jEp$0Xj.0]0pp",[713351]="G0Nj-0Np00Ej%jhjspfN,j$NoNH0aNZp}0Bj}0VpujzpAj(NhphjEjdNNNgNgjUNM0$j,j%pHjt0;Ndph0qphjjNlNPj4pjNH0HjFNtN5p",[761391]="}NjjH040zjw0lj$0Ejop,N5jVNjN5Nap]p$0N0,p%j>N>jx0Jp[NOj?N0NVNCj50Bpw0pjQpOpfNBN%Nt0lNhjKjXj+j.pHpkj",[42]=";j>j80!jdNJjm0Fj;N]Nl0mN(p{NkNjpHpUNFNsNgN(j+NHp;0",[6]="ljypN0x0,pgNFp4NBN}NpNP0-paNqp$07pq0[jUpVp{pzp,0!0;0!pjj%0",[11]="E0lptNj0=N}p}pkp8pa0Wjz0Vj+0B0upDN",[12]="wptN)pUN{NFp=jx0pp0pMpApx0tphNdj]0<0wNkjJpE0)0,0ZpVpupfj<p",[45]="[0<jBjZ0BNZN%jJ0QN]0)jBNH0zpON8p<jf0yppNKp8NGp%pp0uj$0pps0!pJp",[27]="5pCNN0oNKNZpd0uN!joNDN70yNtNP04N%0mp!p",[34]=")0j0k0XjZNy0>0U0jNhN]0gpwNpN]psj-0AjBp?0CNhjUj005ptjap",[55]="tjjp50jNf0djF0GN5pDp,pmpM0-Nz0xjt0>NWNUNwpu0Bp$N",[38]="NpKp!jkp5N}pxpx0)0-NC0QNNp%jlp%NlpCphpEpp0lpxj[p]p0p+0yj,0K0mN8j>j7N",[50]="}pt00N$j%jAjaNC090jpZ0Cj4N40BjtN}jJ0VNC0wNKp0p!pkj;0f0(p70H0Vp?jxN{0",[48]="?pwNlp<0Q0Vp7joNtj80kjkpjNCpKjtN!jg0zNapDjkj7jWpWjtN!0)0wj",[53]="Jjapsp7N@jA0wj{j70,0t07pVpZjdp7NB0,07p7p@jANyjh0tpy0kpDptpsNlp)j",[116971]="a07pV0>p,p00D0!p{0FpK0q0lj;pwp+ju0%pMpHpl0pjj0jp0N90aN",[685626]="5jgN=jfpxNqN]p40UN!0t0l0;0fp>0pNUpK0GNf04j=p,0(0Kj;jE0{pNj4p7j+p9p)00pfNNj+NBj%0<0<jtpzN4pOp,Ngjdp(j$N)jDpa0.p",[32]="(N@pwpPjN0}N]j[pJjdN)p;Nk0>j;jHp]pV0WjXjW0,N%pu0JNFj{0ONJN",[24]="(p}0kN$pVjUjEp<Nd0WN}p704Njj>07jNj",[35]="Fjaj}plpwpEp}jfpP0=NZN.N>pBNGNE0Vj{j>NaNlp+jQNj0H0@jE0u0x0XpFp-jp0",[37]="=NzN<p;NCNupd0$pG0dphNCj,N$0.pC0Wj.N$Ns0DN",[21]="5N<jGNdp{N!NMN50DN.NVNNjkpE0)N00;N}NJjVp<p}0pj?0",[272329]="Xp>pJp[pXjw0kp-j<jhjM0yp.NP0]jzN9NsjAN!pCpf0GNKN+NoNj0zjdjJjVjup0pdjANsN70?p",[339528]="W0Fp)j@0fp5p9j?pVjyj7N-jh0,NDp%pUjsN}paN$jjNEpX0>j5jNjaNUphjZjd0Hj]jHpkjZ0C0%j",[7]="qj0j]0;jwNUjlpWpQN)jtj9pk0]p50HNDp?0PpEph0xjDp.0",[930149]="<jz0kNBphN!NVNWp0jKjDj>0EN80o0JpGNoN(N(pZNd0Fp@NKj}jdNOj,jX0[p]N;jN0]0.NZ0$N(pVNqjpjoNBN90hp$jVpk0%N4jK0K0EN",[54]="EjtpapmjwN@NUNNNlp@NDp[NJ0?NljopzNXp.N@p}NoppNy0wNjjz0",[43]="ojK0>0wj;N=NXjJ0Op>0p07pUpApwpFp0NMjkjzp]j",[17]="V0$0WNpj]pMNHpOj(pO050aN50s000j0Zjop4NNjqjzp",[9]="WN8pH0CjJjFN50%Nlpdp-Nz0@pq0)Nh0wjF0",[36]="aphp[NM0<jypH0Z0qNm0EN=NU0jjyj-000!j;p}j,0kp{jNjsN%p00NNAj<p80",[15]="fp+NyNUN80}NFp(N(jwjtpwN407j)jk0{NJ0fNt0Fj!N4jXjKNjjC0",[85726]="KjJjV0k0Xp904j?p<p=p)jl0MNZN+0}NOp;pB0y0EpppJj+N?0aNhppja0Oj[jDj7p]N8jKNENB0BpVpPN?jap<puNN0",[39]="Jpjj?N{NtNup=pVpaN[p;0kjs0xjNpNpB0dNJp[pJNj0jNm0lpwjB0VpNN7j8Ng0sjEj,0",[199255]="50;pBj.pzNp0Ap@NxpO0hjFpwpN0a0GN!pDpzjwjmNBpx0XjjpKNFj.N+0sjDpqp]09N.p)j",[614884]="g0>pzp}0-j=jmNsp-0pNqp%paj{NgNp0[0gjBjh0xNxjyjjp<pojmjFNENXNJj=jBp0jtjdj",[28]="o0Hjzj(0zpG0%0GN<jWN[p9Ngj0pX0spAj5p(p9p@pzj0jKN=j%jwp+jUN%jK0@N(jK0%N-0",[19]="80VN<N(jZp?jEj,jWNlpyjVpCp.pD0yp8N.N>jONON,NXNV08NxpxNWNgjw0kN,NK0",[46]="-jXj@NqN!p=j!jUpZNEpNjwNgj9pxNJpjNwN$0FN",[2]="{NZ0+N5p}N%jw0C040fNCpjj%j%jMpBpyNljWjE0"}
+local function SOfOKYM(a,b)
  local r,m=0,1
  while a>0 or b>0 do
   local aa,bb=a%2,b%2
@@ -15,18 +15,18 @@ local function wRtKeug(a,b)
  end
  return r
 end
-local function xFZHdXD(s,idx)
+local function FWewcev(s,idx)
  local out={}
- local prev=(XqODNNn+idx*19)%256
- local state=(XqODNNn*37+idx*11+7)%256
- local L=#OoTILZL
+ local prev=(nSiEqbT+idx*19)%256
+ local state=(nSiEqbT*37+idx*11+7)%256
+ local L=#raVUkxl
  local i_byte=0
  for p=1,#s,2 do
-  local c1=(OoTILZL:find(s:sub(p,p),1,true) or 1)-1
-  local c2=(OoTILZL:find(s:sub(p+1,p+1),1,true) or 1)-1
+  local c1=(raVUkxl:find(s:sub(p,p),1,true) or 1)-1
+  local c2=(raVUkxl:find(s:sub(p+1,p+1),1,true) or 1)-1
   local x=(c2*L+c1)%256
-  local key=wRtKeug((XqODNNn+i_byte*29+idx*13+prev)%256,state)%256
-  local b=wRtKeug(x,key)%256
+  local key=SOfOKYM((nSiEqbT+i_byte*29+idx*13+prev)%256,state)%256
+  local b=SOfOKYM(x,key)%256
   out[#out+1]=string.char(b)
   state=(state*31+key+17)%256
   prev=key
@@ -34,17 +34,17 @@ local function xFZHdXD(s,idx)
  end
  return table.concat(out)
 end
-local VprGTEg={}
-local XXPTUyx={
- [0]=function(k) VprGTEg[# VprGTEg+1]=xFZHdXD(LSOOPGm[k],k) end,
- [1]=function(k) VprGTEg[# VprGTEg+1]=xFZHdXD(LSOOPGm[k],k) end,
- [2]=function(k) VprGTEg[# VprGTEg+1]=xFZHdXD(LSOOPGm[k],k) end,
+local DztBGbx={}
+local DTfthVF={
+ [0]=function(k) DztBGbx[# DztBGbx+1]=FWewcev(BXcPhPe[k],k) end,
+ [1]=function(k) DztBGbx[# DztBGbx+1]=FWewcev(BXcPhPe[k],k) end,
+ [2]=function(k) DztBGbx[# DztBGbx+1]=FWewcev(BXcPhPe[k],k) end,
 }
-for _,idx in ipairs(mrvepVL) do
- local EbalfAG=XXPTUyx[idx%3]
- EbalfAG(idx)
+for _,idx in ipairs(HCgCYIf) do
+ local nsjctGL=DTfthVF[idx%3]
+ nsjctGL(idx)
 end
-local pICUfbQ=table.concat(VprGTEg)
-local loader=(loadstring or load)(pICUfbQ)
+local pkyHShk=table.concat(DztBGbx)
+local loader=(loadstring or load)(pkyHShk)
 if loader then return loader() end
 end)()
