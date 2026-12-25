@@ -2,9 +2,17 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
+local VirtualUser = game:GetService("VirtualUser")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+
+player.Idled:Connect(function()
+pcall(function()
+VirtualUser:CaptureController()
+VirtualUser:ClickButton2(Vector2.new())
+end)
+end)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ForestRGBGui"
@@ -12,8 +20,8 @@ gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 224, 0, 214)
-frame.Position = UDim2.new(0, 16, 0.5, -107)
+frame.Size = UDim2.new(0, 232, 0, 254)
+frame.Position = UDim2.new(0, 16, 0.5, -127)
 frame.BackgroundColor3 = Color3.fromRGB(18, 22, 20)
 frame.BorderSizePixel = 0
 frame.Parent = gui
@@ -39,7 +47,7 @@ local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -16, 0, 26)
 title.Position = UDim2.new(0, 8, 0, 6)
 title.BackgroundTransparency = 1
-title.Text = "99 NIGHTS AUTO HUD"
+title.Text = "99 NIGHTS AFK HUD"
 title.TextColor3 = Color3.fromRGB(240, 245, 242)
 title.Font = Enum.Font.GothamBold
 title.TextSize = 14
@@ -47,7 +55,7 @@ title.Parent = frame
 
 local function makeButton(text, yPos)
 local b = Instance.new("TextButton")
-b.Size = UDim2.new(1, -16, 0, 32)
+b.Size = UDim2.new(1, -16, 0, 30)
 b.Position = UDim2.new(0, 8, 0, yPos)
 b.BackgroundColor3 = Color3.fromRGB(32, 40, 36)
 b.Text = text
@@ -61,16 +69,18 @@ c.Parent = b
 return b
 end
 
-local nvBtn = makeButton("Night Vision: OFF", 38)
-local farmBtn = makeButton("Auto Farm Prompt: OFF", 76)
-local eatBtn = makeButton("Auto Eat: OFF", 114)
-local walkBtn = makeButton("Auto Walk Patrol: OFF", 152)
+local nvBtn = makeButton("Night Vision: OFF", 36)
+local afkBtn = makeButton("AFK All-In-One: OFF", 72)
+local chopBtn = makeButton("Auto Chop / Hunt: OFF", 108)
+local lootBtn = makeButton("Auto Bag / Collect: OFF", 144)
+local eatBtn = makeButton("Auto Eat: OFF", 180)
 
 local statusLabel = Instance.new("TextLabel")
-statusLabel.Size = UDim2.new(1, -16, 0, 18)
-statusLabel.Position = UDim2.new(0, 8, 0, 190)
+statusLabel.Size = UDim2.new(1, -16, 0, 30)
+statusLabel.Position = UDim2.new(0, 8, 0, 218)
 statusLabel.BackgroundTransparency = 1
-statusLabel.Text = "Idle"
+statusLabel.Text = "Idle (Anti-AFK aktif)"
+statusLabel.TextWrapped = true
 statusLabel.TextColor3 = Color3.fromRGB(185, 198, 192)
 statusLabel.Font = Enum.Font.Gotham
 statusLabel.TextSize = 11
@@ -95,59 +105,122 @@ nvBtn.Text = "Night Vision: OFF"
 end
 end)
 
-local autoFarm = false
+local afkAll = false
+local autoChop = false
+local autoLoot = false
 local autoEat = false
-local autoWalk = false
-local homePos = nil
+local anchorPos = nil
 
-farmBtn.MouseButton1Click:Connect(function()
-autoFarm = not autoFarm
-farmBtn.Text = autoFarm and "Auto Farm Prompt: ON" or "Auto Farm Prompt: OFF"
-statusLabel.Text = autoFarm and "Scanning prompts..." or "Idle"
+local function syncButtons()
+afkBtn.Text = afkAll and "AFK All-In-One: ON" or "AFK All-In-One: OFF"
+chopBtn.Text = (autoChop or afkAll) and "Auto Chop / Hunt: ON" or "Auto Chop / Hunt: OFF"
+lootBtn.Text = (autoLoot or afkAll) and "Auto Bag / Collect: ON" or "Auto Bag / Collect: OFF"
+eatBtn.Text = (autoEat or afkAll) and "Auto Eat: ON" or "Auto Eat: OFF"
+end
+
+afkBtn.MouseButton1Click:Connect(function()
+afkAll = not afkAll
+if afkAll then
+local char = player.Character
+local root = char and char:FindFirstChild("HumanoidRootPart")
+anchorPos = root and root.Position or anchorPos
+end
+syncButtons()
+end)
+
+chopBtn.MouseButton1Click:Connect(function()
+autoChop = not autoChop
+syncButtons()
+end)
+
+lootBtn.MouseButton1Click:Connect(function()
+autoLoot = not autoLoot
+syncButtons()
 end)
 
 eatBtn.MouseButton1Click:Connect(function()
 autoEat = not autoEat
-eatBtn.Text = autoEat and "Auto Eat: ON" or "Auto Eat: OFF"
+syncButtons()
 end)
 
-walkBtn.MouseButton1Click:Connect(function()
-autoWalk = not autoWalk
-if autoWalk then
+local function getPartPos(obj)
+if not obj then return nil end
+if obj:IsA("BasePart") then return obj.Position end
+if obj:IsA("Model") then
+if obj.PrimaryPart then return obj.PrimaryPart.Position end
+local p = obj:FindFirstChildWhichIsA("BasePart", true)
+return p and p.Position or nil
+end
+return nil
+end
+
+local function equipMatchingTool(keywords)
 local char = player.Character
-local root = char and char:FindFirstChild("HumanoidRootPart")
-homePos = root and root.Position or nil
-end
-walkBtn.Text = autoWalk and "Auto Walk Patrol: ON" or "Auto Walk Patrol: OFF"
-end)
+local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+local backpack = player:FindFirstChild("Backpack")
+if not char or not humanoid or not backpack then return nil end
 
-local function findNearestPrompt(rootPos)
-local closestPrompt, closestDist = nil, 70
+for _, t in ipairs(char:GetChildren()) do
+if t:IsA("Tool") then
+local n = string.lower(t.Name)
+for _, kw in ipairs(keywords) do
+if string.find(n, kw) then return t end
+end
+end
+end
+
+for _, t in ipairs(backpack:GetChildren()) do
+if t:IsA("Tool") then
+local n = string.lower(t.Name)
+for _, kw in ipairs(keywords) do
+if string.find(n, kw) then
+humanoid:EquipTool(t)
+return t
+end
+end
+end
+end
+return nil
+end
+
+local function findNearestTarget(rootPos, mode)
+local bestObj, bestPos, bestDist = nil, nil, 85
 for _, desc in ipairs(Workspace:GetDescendants()) do
+if mode == "loot" then
 if desc:IsA("ProximityPrompt") and desc.Enabled then
-local parent = desc.Parent
-local pos
-if parent and parent:IsA("BasePart") then
-pos = parent.Position
-elseif parent and parent:IsA("Model") and parent.PrimaryPart then
-pos = parent.PrimaryPart.Position
-end
-if pos then
-local dist = (pos - rootPos).Magnitude
-if dist < closestDist then
-closestDist = dist
-closestPrompt = desc
+local p = getPartPos(desc.Parent)
+if p then
+local d = (p - rootPos).Magnitude
+if d < bestDist then
+bestDist, bestObj, bestPos = d, desc, p
 end
 end
 end
+elseif mode == "chop" then
+local n = string.lower(desc.Name)
+if desc:IsA("Model") and desc ~= player.Character then
+local hum = desc:FindFirstChildOfClass("Humanoid")
+local isEnemy = hum and hum.Health > 0
+local isTree = string.find(n, "tree") or string.find(n, "log") or string.find(n, "wood")
+if isEnemy or isTree then
+local p = getPartPos(desc)
+if p then
+local d = (p - rootPos).Magnitude
+if d < bestDist then
+bestDist, bestObj, bestPos = d, desc, p
 end
-return closestPrompt, closestDist
+end
+end
+end
+end
+end
+return bestObj, bestPos, bestDist
 end
 
-local function tryAutoEat(char, humanoid)
+local function tryAutoEat(humanoid)
 local backpack = player:FindFirstChild("Backpack")
 if not backpack then return end
-local keywords = {"berry", "meat", "fish", "food", "stew", "carrot", "apple", "bread", "cook"}
+local keywords = {"berry", "meat", "fish", "food", "stew", "carrot", "apple", "bread", "cook", "steak"}
 for _, item in ipairs(backpack:GetChildren()) do
 if item:IsA("Tool") then
 local n = string.lower(item.Name)
@@ -155,10 +228,8 @@ for _, kw in ipairs(keywords) do
 if string.find(n, kw) then
 humanoid:EquipTool(item)
 task.wait(0.15)
-pcall(function()
-item:Activate()
-end)
-statusLabel.Text = "Auto Eat: " .. item.Name
+pcall(function() item:Activate() end)
+statusLabel.Text = "Makan: " .. item.Name
 return
 end
 end
@@ -166,14 +237,10 @@ end
 end
 end
 
-local hue = 0
-local farmTimer = 0
-local eatTimer = 0
-local walkTimer = 0
-local walkAngle = 0
+local chopTimer, lootTimer, eatTimer, patrolAngle = 0, 0, 0, 0
 
 RunService.RenderStepped:Connect(function(dt)
-hue = (hue + dt * 0.25) % 1
+local hue = (tick() * 0.25) % 1
 gradient.Rotation = (gradient.Rotation + dt * 90) % 360
 title.TextColor3 = Color3.fromHSV(hue, 0.75, 1)
 
@@ -181,44 +248,55 @@ local char = player.Character
 local root = char and char:FindFirstChild("HumanoidRootPart")
 local humanoid = char and char:FindFirstChildOfClass("Humanoid")
 if not root or not humanoid or humanoid.Health <= 0 then return end
+if not anchorPos then anchorPos = root.Position end
 
-if autoFarm then
-farmTimer += dt
-if farmTimer >= 0.6 then
-farmTimer = 0
-local prompt, dist = findNearestPrompt(root.Position)
-if prompt then
-local parent = prompt.Parent
-local targetPos = parent:IsA("BasePart") and parent.Position or parent.PrimaryPart.Position
-statusLabel.Text = string.format("Target: %s (%.0fm)", prompt.ActionText ~= "" and prompt.ActionText or prompt.Name, dist)
+local useChop = autoChop or afkAll
+local useLoot = autoLoot or afkAll
+local useEat = autoEat or afkAll
+
+if useLoot then
+lootTimer += dt
+if lootTimer >= 0.65 then
+lootTimer = 0
+local prompt, pos, dist = findNearestTarget(root.Position, "loot")
+if prompt and pos then
+statusLabel.Text = string.format("Ambil/Tas: %s (%.0fm)", prompt.Name, dist)
 if dist > (prompt.MaxActivationDistance - 1) then
-humanoid:MoveTo(targetPos)
+humanoid:MoveTo(pos)
 else
-pcall(function()
-fireproximityprompt(prompt)
-end)
+pcall(function() fireproximityprompt(prompt) end)
 end
-else
-statusLabel.Text = "No prompt in range"
 end
 end
 end
 
-if autoEat then
+if useChop then
+chopTimer += dt
+if chopTimer >= 0.75 then
+chopTimer = 0
+local target, pos, dist = findNearestTarget(root.Position, "chop")
+if target and pos then
+local isEnemy = target:FindFirstChildOfClass("Humanoid") ~= nil
+local tool = equipMatchingTool(isEnemy and {"sword", "axe", "spear", "bow", "knife", "club"} or {"axe", "hatchet", "saw"})
+statusLabel.Text = string.format("%s: %s (%.0fm)", isEnemy and "Lawannya" or "Nebang", target.Name, dist)
+if dist > 8 then
+humanoid:MoveTo(pos)
+elseif tool then
+pcall(function() tool:Activate() end)
+end
+elseif afkAll then
+patrolAngle = (patrolAngle + 0.9) % (math.pi * 2)
+humanoid:MoveTo(anchorPos + Vector3.new(math.cos(patrolAngle) * 16, 0, math.sin(patrolAngle) * 16))
+statusLabel.Text = "Patroli sekitar base..."
+end
+end
+end
+
+if useEat then
 eatTimer += dt
 if eatTimer >= 8 then
 eatTimer = 0
-tryAutoEat(char, humanoid)
-end
-end
-
-if autoWalk and homePos then
-walkTimer += dt
-if walkTimer >= 2.5 then
-walkTimer = 0
-walkAngle = (walkAngle + 1.2) % (math.pi * 2)
-local offset = Vector3.new(math.cos(walkAngle) * 14, 0, math.sin(walkAngle) * 14)
-humanoid:MoveTo(homePos + offset)
+tryAutoEat(humanoid)
 end
 end
 end)
