@@ -106,10 +106,7 @@ nvBtn.Text = "Night Vision: OFF"
 end
 end)
 
-local afkAll = false
-local autoChop = false
-local autoLoot = false
-local autoEat = false
+local afkAll, autoChop, autoLoot, autoEat = false, false, false, false
 local anchorPos = nil
 
 local function syncButtons()
@@ -122,27 +119,15 @@ end
 afkBtn.MouseButton1Click:Connect(function()
 afkAll = not afkAll
 if afkAll then
-local char = player.Character
-local root = char and char:FindFirstChild("HumanoidRootPart")
+local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 anchorPos = root and root.Position or anchorPos
 end
 syncButtons()
 end)
 
-chopBtn.MouseButton1Click:Connect(function()
-autoChop = not autoChop
-syncButtons()
-end)
-
-lootBtn.MouseButton1Click:Connect(function()
-autoLoot = not autoLoot
-syncButtons()
-end)
-
-eatBtn.MouseButton1Click:Connect(function()
-autoEat = not autoEat
-syncButtons()
-end)
+chopBtn.MouseButton1Click:Connect(function() autoChop = not autoChop; syncButtons() end)
+lootBtn.MouseButton1Click:Connect(function() autoLoot = not autoLoot; syncButtons() end)
+eatBtn.MouseButton1Click:Connect(function() autoEat = not autoEat; syncButtons() end)
 
 scanBtn.MouseButton1Click:Connect(function()
 local backpack = player:FindFirstChild("Backpack")
@@ -150,16 +135,12 @@ local char = player.Character
 local names = {}
 for _, list in ipairs({backpack and backpack:GetChildren() or {}, char and char:GetChildren() or {}}) do
 for _, item in ipairs(list) do
-if item:IsA("Tool") then
-table.insert(names, item.Name)
-end
+if item:IsA("Tool") then table.insert(names, item.Name) end
 end
 end
 local promptCount = 0
 for _, desc in ipairs(Workspace:GetDescendants()) do
-if desc:IsA("ProximityPrompt") and desc.Enabled then
-promptCount += 1
-end
+if desc:IsA("ProximityPrompt") and desc.Enabled then promptCount += 1 end
 end
 print("[99Nights Scan] Tools:", table.concat(names, ", "))
 print("[99Nights Scan] Enabled ProximityPrompts:", promptCount)
@@ -203,7 +184,37 @@ end
 end
 end
 end
+
+local firstTool = backpack:FindFirstChildOfClass("Tool")
+if firstTool then
+humanoid:EquipTool(firstTool)
+return firstTool
+end
 return nil
+end
+
+local function triggerSwing(tool)
+local ok = false
+if tool then
+ok = pcall(function() tool:Activate() end)
+end
+if type(mouse1click) == "function" then
+pcall(mouse1click)
+ok = true
+else
+pcall(function()
+VirtualUser:CaptureController()
+VirtualUser:ClickButton1(Vector2.new())
+end)
+end
+return ok
+end
+
+local function faceTarget(root, targetPos)
+local flatTarget = Vector3.new(targetPos.X, root.Position.Y, targetPos.Z)
+if (flatTarget - root.Position).Magnitude > 0.2 then
+root.CFrame = CFrame.lookAt(root.Position, flatTarget)
+end
 end
 
 local function findNearestTarget(rootPos, mode)
@@ -214,9 +225,7 @@ if desc:IsA("ProximityPrompt") and desc.Enabled then
 local p = getPartPos(desc.Parent)
 if p then
 local d = (p - rootPos).Magnitude
-if d < bestDist then
-bestDist, bestObj, bestPos = d, desc, p
-end
+if d < bestDist then bestDist, bestObj, bestPos = d, desc, p end
 end
 end
 elseif mode == "chop" then
@@ -229,9 +238,7 @@ if isEnemy or isTree then
 local p = getPartPos(desc)
 if p then
 local d = (p - rootPos).Magnitude
-if d < bestDist then
-bestDist, bestObj, bestPos = d, desc, p
-end
+if d < bestDist then bestDist, bestObj, bestPos = d, desc, p end
 end
 end
 end
@@ -285,7 +292,7 @@ local useEat = autoEat or afkAll
 
 if useLoot then
 lootTimer += dt
-if lootTimer >= 0.65 then
+if lootTimer >= 0.7 then
 lootTimer = 0
 local prompt, pos, dist = findNearestTarget(root.Position, "loot")
 if prompt and pos then
@@ -301,17 +308,19 @@ end
 
 if useChop then
 chopTimer += dt
-if chopTimer >= 0.75 then
+if chopTimer >= 0.45 then
 chopTimer = 0
 local target, pos, dist = findNearestTarget(root.Position, "chop")
 if target and pos then
 local isEnemy = target:FindFirstChildOfClass("Humanoid") ~= nil
 local tool = equipMatchingTool(isEnemy and {"sword", "axe", "spear", "bow", "knife", "club"} or {"axe", "hatchet", "saw"})
-statusLabel.Text = string.format("%s: %s (%.0fm)", isEnemy and "Lawannya" or "Nebang", target.Name, dist)
-if dist > 8 then
+if dist > 9 then
 humanoid:MoveTo(pos)
-elseif tool then
-pcall(function() tool:Activate() end)
+statusLabel.Text = string.format("Jalan ke %s (%.0fm)", target.Name, dist)
+else
+faceTarget(root, pos)
+local ok = triggerSwing(tool)
+statusLabel.Text = string.format("%s %s (%.0fm) [%s]", isEnemy and "Hit" or "Nebang", target.Name, dist, ok and "OK" or "WAIT")
 end
 elseif afkAll then
 patrolAngle = (patrolAngle + 0.9) % (math.pi * 2)
