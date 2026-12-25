@@ -20,8 +20,8 @@ gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 232, 0, 254)
-frame.Position = UDim2.new(0, 16, 0.5, -127)
+frame.Size = UDim2.new(0, 238, 0, 286)
+frame.Position = UDim2.new(0, 16, 0.5, -143)
 frame.BackgroundColor3 = Color3.fromRGB(18, 22, 20)
 frame.BorderSizePixel = 0
 frame.Parent = gui
@@ -74,10 +74,11 @@ local afkBtn = makeButton("AFK All-In-One: OFF", 72)
 local chopBtn = makeButton("Auto Chop / Hunt: OFF", 108)
 local lootBtn = makeButton("Auto Bag / Collect: OFF", 144)
 local eatBtn = makeButton("Auto Eat: OFF", 180)
+local scanBtn = makeButton("Scan Map & Tools (Console)", 216)
 
 local statusLabel = Instance.new("TextLabel")
-statusLabel.Size = UDim2.new(1, -16, 0, 30)
-statusLabel.Position = UDim2.new(0, 8, 0, 218)
+statusLabel.Size = UDim2.new(1, -16, 0, 32)
+statusLabel.Position = UDim2.new(0, 8, 0, 250)
 statusLabel.BackgroundTransparency = 1
 statusLabel.Text = "Idle (Anti-AFK aktif)"
 statusLabel.TextWrapped = true
@@ -141,6 +142,28 @@ end)
 eatBtn.MouseButton1Click:Connect(function()
 autoEat = not autoEat
 syncButtons()
+end)
+
+scanBtn.MouseButton1Click:Connect(function()
+local backpack = player:FindFirstChild("Backpack")
+local char = player.Character
+local names = {}
+for _, list in ipairs({backpack and backpack:GetChildren() or {}, char and char:GetChildren() or {}}) do
+for _, item in ipairs(list) do
+if item:IsA("Tool") then
+table.insert(names, item.Name)
+end
+end
+end
+local promptCount = 0
+for _, desc in ipairs(Workspace:GetDescendants()) do
+if desc:IsA("ProximityPrompt") and desc.Enabled then
+promptCount += 1
+end
+end
+print("[99Nights Scan] Tools:", table.concat(names, ", "))
+print("[99Nights Scan] Enabled ProximityPrompts:", promptCount)
+statusLabel.Text = string.format("Tools: %d | Prompts: %d (cek console)", #names, promptCount)
 end)
 
 local function getPartPos(obj)
@@ -219,22 +242,28 @@ end
 
 local function tryAutoEat(humanoid)
 local backpack = player:FindFirstChild("Backpack")
-if not backpack then return end
-local keywords = {"berry", "meat", "fish", "food", "stew", "carrot", "apple", "bread", "cook", "steak"}
-for _, item in ipairs(backpack:GetChildren()) do
+local char = player.Character
+if not backpack or not char then return end
+local keywords = {"berry", "meat", "fish", "food", "stew", "carrot", "apple", "bread", "cook", "steak", "morsel", "ribs"}
+for _, container in ipairs({char, backpack}) do
+for _, item in ipairs(container:GetChildren()) do
 if item:IsA("Tool") then
 local n = string.lower(item.Name)
 for _, kw in ipairs(keywords) do
 if string.find(n, kw) then
+if item.Parent ~= char then
 humanoid:EquipTool(item)
 task.wait(0.15)
+end
 pcall(function() item:Activate() end)
-statusLabel.Text = "Makan: " .. item.Name
+statusLabel.Text = "Coba makan: " .. item.Name
 return
 end
 end
 end
 end
+end
+statusLabel.Text = "Auto Eat: tidak ada tool makanan"
 end
 
 local chopTimer, lootTimer, eatTimer, patrolAngle = 0, 0, 0, 0
