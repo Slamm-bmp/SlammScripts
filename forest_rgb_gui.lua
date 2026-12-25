@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -11,8 +12,8 @@ gui.ResetOnSpawn = false
 gui.Parent = playerGui
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 210, 0, 96)
-frame.Position = UDim2.new(0, 16, 0.5, -48)
+frame.Size = UDim2.new(0, 224, 0, 138)
+frame.Position = UDim2.new(0, 16, 0.5, -69)
 frame.BackgroundColor3 = Color3.fromRGB(18, 22, 20)
 frame.BorderSizePixel = 0
 frame.Parent = gui
@@ -45,8 +46,8 @@ title.TextSize = 14
 title.Parent = frame
 
 local btn = Instance.new("TextButton")
-btn.Size = UDim2.new(1, -16, 0, 34)
-btn.Position = UDim2.new(0, 8, 0, 44)
+btn.Size = UDim2.new(1, -16, 0, 32)
+btn.Position = UDim2.new(0, 8, 0, 38)
 btn.BackgroundColor3 = Color3.fromRGB(32, 40, 36)
 btn.Text = "Night Vision: OFF"
 btn.TextColor3 = Color3.fromRGB(255, 255, 255)
@@ -57,6 +58,30 @@ btn.Parent = frame
 local btnCorner = Instance.new("UICorner")
 btnCorner.CornerRadius = UDim.new(0, 8)
 btnCorner.Parent = btn
+
+local farmBtn = Instance.new("TextButton")
+farmBtn.Size = UDim2.new(1, -16, 0, 32)
+farmBtn.Position = UDim2.new(0, 8, 0, 78)
+farmBtn.BackgroundColor3 = Color3.fromRGB(32, 40, 36)
+farmBtn.Text = "Auto Farm Helper: OFF"
+farmBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+farmBtn.Font = Enum.Font.GothamSemibold
+farmBtn.TextSize = 13
+farmBtn.Parent = frame
+
+local farmCorner = Instance.new("UICorner")
+farmCorner.CornerRadius = UDim.new(0, 8)
+farmCorner.Parent = farmBtn
+
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(1, -16, 0, 18)
+statusLabel.Position = UDim2.new(0, 8, 0, 114)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "Idle"
+statusLabel.TextColor3 = Color3.fromRGB(185, 198, 192)
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 11
+statusLabel.Parent = frame
 
 local nightVision = false
 local oldAmbient = Lighting.Ambient
@@ -77,9 +102,68 @@ btn.Text = "Night Vision: OFF"
 end
 end)
 
+local autoFarm = false
+local farmAccumulator = 0
+
+local function findNearestPrompt(rootPos)
+local closestPrompt, closestDist = nil, 65
+for _, desc in ipairs(Workspace:GetDescendants()) do
+if desc:IsA("ProximityPrompt") and desc.Enabled then
+local parent = desc.Parent
+local pos
+if parent and parent:IsA("BasePart") then
+pos = parent.Position
+elseif parent and parent:IsA("Model") and parent.PrimaryPart then
+pos = parent.PrimaryPart.Position
+end
+if pos then
+local dist = (pos - rootPos).Magnitude
+if dist < closestDist then
+closestDist = dist
+closestPrompt = desc
+end
+end
+end
+end
+return closestPrompt, closestDist
+end
+
+farmBtn.MouseButton1Click:Connect(function()
+autoFarm = not autoFarm
+farmBtn.Text = autoFarm and "Auto Farm Helper: ON" or "Auto Farm Helper: OFF"
+statusLabel.Text = autoFarm and "Scanning nearby prompts..." or "Idle"
+end)
+
 local hue = 0
 RunService.RenderStepped:Connect(function(dt)
 hue = (hue + dt * 0.25) % 1
 gradient.Rotation = (gradient.Rotation + dt * 90) % 360
 title.TextColor3 = Color3.fromHSV(hue, 0.75, 1)
+
+if autoFarm then
+farmAccumulator += dt
+if farmAccumulator >= 0.6 then
+farmAccumulator = 0
+local char = player.Character
+local root = char and char:FindFirstChild("HumanoidRootPart")
+local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+if root and humanoid then
+local prompt, dist = findNearestPrompt(root.Position)
+if prompt then
+local parent = prompt.Parent
+local targetPos = parent:IsA("BasePart") and parent.Position or parent.PrimaryPart.Position
+statusLabel.Text = string.format("Target: %s (%.0fm)", prompt.ActionText ~= "" and prompt.ActionText or prompt.Name, dist)
+if dist > (prompt.MaxActivationDistance - 1) then
+humanoid:MoveTo(targetPos)
+else
+pcall(function()
+fireproximityprompt(prompt)
+end)
+end
+else
+statusLabel.Text = "No prompt in range"
+end
+end
+end
+end
 end)
