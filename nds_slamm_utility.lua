@@ -8,7 +8,6 @@ local VirtualUser = game:GetService("VirtualUser")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-local mouse = player:GetMouse()
 
 local LOGO_ASSET_ID = "rbxassetid://ASSET_ID_LOGO_KAMU"
 
@@ -42,8 +41,8 @@ miniStroke.Parent = miniBtn
 
 local frame = Instance.new("Frame")
 frame.Name = "MainFrame"
-frame.Size = UDim2.new(0, 390, 0, 268)
-frame.Position = UDim2.new(0.5, -195, 0.5, -134)
+frame.Size = UDim2.new(0, 396, 0, 276)
+frame.Position = UDim2.new(0.5, -198, 0.5, -138)
 frame.BackgroundColor3 = Color3.fromRGB(15, 17, 21)
 frame.BorderSizePixel = 0
 frame.Active = true
@@ -208,7 +207,7 @@ b.MouseButton1Click:Connect(cb)
 end
 
 local survPage = createPage("SURVIVAL", 1)
-local funPage = createPage("FUN / PHYSICS", 2)
+local trollPage = createPage("TROLL", 2)
 local visPage = createPage("VISUALS", 3)
 local srvPage = createPage("SERVER", 4)
 
@@ -217,8 +216,6 @@ tabBtns["SURVIVAL"].BackgroundColor3 = Color3.fromRGB(48, 60, 76)
 
 local autoReturnLobby = false
 local radarOn = false
-local hitboxOn = false
-local touchPushOn = false
 local antiRagdoll = false
 local espOn = false
 local nvOn = false
@@ -248,52 +245,91 @@ statusLbl.Text = "Status: Spawn lobby belum ketemu"
 end
 end)
 
-local function refreshHitboxes()
+local selectedPlayer = nil
+local playerListFrame = Instance.new("ScrollingFrame")
+playerListFrame.Size = UDim2.new(1, -4, 0, 88)
+playerListFrame.BackgroundColor3 = Color3.fromRGB(25, 29, 36)
+playerListFrame.ScrollBarThickness = 3
+playerListFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+playerListFrame.Parent = trollPage
+Instance.new("UICorner", playerListFrame).CornerRadius = UDim.new(0, 8)
+
+local plistLayout = Instance.new("UIListLayout")
+plistLayout.Padding = UDim.new(0, 4)
+plistLayout.Parent = playerListFrame
+plistLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+playerListFrame.CanvasSize = UDim2.new(0, 0, 0, plistLayout.AbsoluteContentSize.Y + 6)
+end)
+
+local selectedLbl = Instance.new("TextLabel")
+selectedLbl.Size = UDim2.new(1, -4, 0, 20)
+selectedLbl.BackgroundTransparency = 1
+selectedLbl.Text = "Target: Belum dipilih"
+selectedLbl.TextXAlignment = Enum.TextXAlignment.Left
+selectedLbl.TextColor3 = Color3.fromRGB(240, 245, 250)
+selectedLbl.Font = Enum.Font.GothamSemibold
+selectedLbl.TextSize = 11
+selectedLbl.Parent = trollPage
+
+local function rebuildPlayerList()
+for _, child in ipairs(playerListFrame:GetChildren()) do
+if child:IsA("TextButton") then child:Destroy() end
+end
 for _, plr in ipairs(Players:GetPlayers()) do
-if plr ~= player and plr.Character then
-local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
-if hrp then
-local box = hrp:FindFirstChild("SlammHitbox")
-if hitboxOn then
-if not box then
-box = Instance.new("SelectionBox")
-box.Name = "SlammHitbox"
-box.Adornee = hrp
-box.LineThickness = 0.06
-box.Color3 = Color3.fromRGB(0, 255, 170)
-box.Parent = hrp
-end
-hrp.Size = Vector3.new(6, 6, 6)
-hrp.Transparency = 0.75
-else
-if box then box:Destroy() end
-hrp.Size = Vector3.new(2, 2, 1)
-hrp.Transparency = 1
-end
-end
+if plr ~= player then
+local item = Instance.new("TextButton")
+item.Size = UDim2.new(1, -6, 0, 26)
+item.BackgroundColor3 = (selectedPlayer == plr) and Color3.fromRGB(58, 74, 96) or Color3.fromRGB(34, 39, 48)
+item.Text = plr.DisplayName .. " (@" .. plr.Name .. ")"
+item.TextColor3 = Color3.fromRGB(255, 255, 255)
+item.Font = Enum.Font.Gotham
+item.TextSize = 11
+item.Parent = playerListFrame
+Instance.new("UICorner", item).CornerRadius = UDim.new(0, 6)
+item.MouseButton1Click:Connect(function()
+selectedPlayer = plr
+selectedLbl.Text = "Target: " .. plr.Name
+rebuildPlayerList()
+end)
 end
 end
 end
 
-local function pushPlayerLocal(plr)
-local char = plr and plr.Character
-local hrp = char and char:FindFirstChild("HumanoidRootPart")
-local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-if hrp and myRoot then
-local dir = (hrp.Position - myRoot.Position).Unit
+local function flingSelectedPlayer()
+if not selectedPlayer or not selectedPlayer.Parent then
+statusLbl.Text = "Status: Pilih player dulu"
+return
+end
+local targetChar = selectedPlayer.Character
+local targetRoot = targetChar and targetChar:FindFirstChild("HumanoidRootPart")
+local myChar = player.Character
+local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+if not targetRoot or not myRoot then
+statusLbl.Text = "Status: Karakter target belum siap"
+return
+end
+
+local oldCF = myRoot.CFrame
+for _ = 1, 6 do
 pcall(function()
-hrp.AssemblyLinearVelocity = (dir * 135) + Vector3.new(0, 105, 0)
+myRoot.CFrame = targetRoot.CFrame
+myRoot.AssemblyLinearVelocity = Vector3.new(280, 240, -280)
+myRoot.AssemblyAngularVelocity = Vector3.new(900, 900, 900)
+targetRoot.AssemblyLinearVelocity = Vector3.new(260, 220, -260)
 end)
-statusLbl.Text = "Status: Push lokal " .. plr.Name
+task.wait(0.04)
 end
+pcall(function()
+myRoot.AssemblyLinearVelocity = Vector3.zero
+myRoot.AssemblyAngularVelocity = Vector3.zero
+myRoot.CFrame = oldCF
+end)
+statusLbl.Text = "Status: Troll fling -> " .. selectedPlayer.Name
 end
 
-addToggle(funPage, "Troll Hitbox (Click)", false, function(s)
-hitboxOn = s
-refreshHitboxes()
-end)
-addToggle(funPage, "Touch Push (Lokal)", false, function(s) touchPushOn = s end)
-addToggle(funPage, "Anti-Ragdoll", false, function(s) antiRagdoll = s end)
+addAction(trollPage, "Refresh Daftar Player", rebuildPlayerList)
+addAction(trollPage, "TROLL (Pentalin Jauh)", flingSelectedPlayer)
+addToggle(trollPage, "Anti-Ragdoll", false, function(s) antiRagdoll = s end)
 
 local function refreshESP()
 for _, plr in ipairs(Players:GetPlayers()) do
@@ -367,16 +403,15 @@ closeBtn.MouseButton1Click:Connect(function()
 gui:Destroy()
 end)
 
-mouse.Button1Down:Connect(function()
-if not hitboxOn then return end
-local target = mouse.Target
-if not target then return end
-local model = target:FindFirstAncestorOfClass("Model")
-local plr = model and Players:GetPlayerFromCharacter(model)
-if plr and plr ~= player then
-pushPlayerLocal(plr)
+Players.PlayerAdded:Connect(rebuildPlayerList)
+Players.PlayerRemoving:Connect(function(plr)
+if selectedPlayer == plr then
+selectedPlayer = nil
+selectedLbl.Text = "Target: Belum dipilih"
 end
+rebuildPlayerList()
 end)
+rebuildPlayerList()
 
 local function detectDisaster()
 for _, g in ipairs(playerGui:GetDescendants()) do
@@ -406,24 +441,12 @@ hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
 hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
 end
 
-if touchPushOn and root then
-for _, plr in ipairs(Players:GetPlayers()) do
-if plr ~= player and plr.Character then
-local pRoot = plr.Character:FindFirstChild("HumanoidRootPart")
-if pRoot and (pRoot.Position - root.Position).Magnitude < 7 then
-pushPlayerLocal(plr)
-end
-end
-end
-end
-
 acc += dt
 if acc >= 1.5 then
 acc = 0
 if not lobbySpawnCFrame then
 lobbySpawnCFrame = findTowerSpawn()
 end
-if hitboxOn then refreshHitboxes() end
 if espOn then refreshESP() end
 if radarOn then
 statusLbl.Text = "Radar: " .. detectDisaster()
